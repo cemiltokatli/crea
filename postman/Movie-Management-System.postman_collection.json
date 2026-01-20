@@ -1,0 +1,909 @@
+{
+  "info": {
+    "name": "Movie Management System",
+    "description": "Complete API collection for Movie Management System with JWT authentication",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "managerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "customerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "movieId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "sessionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ticketId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Manager",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('managerId', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"manager1\",\n  \"password\": \"password123\",\n  \"age\": 30,\n  \"role\": \"manager\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Register a new manager account"
+          },
+          "response": []
+        },
+        {
+          "name": "Register Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('customerId', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"customer1\",\n  \"password\": \"password123\",\n  \"age\": 25,\n  \"role\": \"customer\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Register a new customer account"
+          },
+          "response": []
+        },
+        {
+          "name": "Login as Manager",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const token = pm.response.json().access_token;",
+                  "    pm.collectionVariables.set('managerToken', token);",
+                  "    console.log('Manager token saved:', token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"manager1\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login as manager and save token"
+          },
+          "response": []
+        },
+        {
+          "name": "Login as Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const token = pm.response.json().access_token;",
+                  "    pm.collectionVariables.set('customerToken', token);",
+                  "    console.log('Customer token saved:', token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"customer1\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login as customer and save token"
+          },
+          "response": []
+        },
+        {
+          "name": "Login with Wrong Credentials",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"manager1\",\n  \"password\": \"wrongpassword\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Test authentication failure"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Movies",
+      "item": [
+        {
+          "name": "Create Movie (Manager)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('movieId', pm.response.json().id);",
+                  "    console.log('Movie ID saved:', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Inception\",\n  \"ageRestriction\": 13\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/movies",
+              "host": ["{{baseUrl}}"],
+              "path": ["movies"]
+            },
+            "description": "Create a new movie (requires manager token)"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Movie (Customer - Should Fail)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Movie\",\n  \"ageRestriction\": 13\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/movies",
+              "host": ["{{baseUrl}}"],
+              "path": ["movies"]
+            },
+            "description": "Test that customers cannot create movies"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Movies",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/movies",
+              "host": ["{{baseUrl}}"],
+              "path": ["movies"]
+            },
+            "description": "Get all movies (public endpoint)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Movies - Filter by Name",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/movies?name=Inception",
+              "host": ["{{baseUrl}}"],
+              "path": ["movies"],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "Inception",
+                  "description": "Filter by movie name (partial match, case-insensitive)"
+                }
+              ]
+            },
+            "description": "Get movies filtered by name (partial match)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Movies - Filter by Age Restriction",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/movies?ageRestriction=13",
+              "host": ["{{baseUrl}}"],
+              "path": ["movies"],
+              "query": [
+                {
+                  "key": "ageRestriction",
+                  "value": "13",
+                  "description": "Show movies with age restriction <= 13"
+                }
+              ]
+            },
+            "description": "Get movies suitable for specified age and younger"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Movies - Sort by Name (ASC)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/movies?sortBy=name&sortOrder=ASC",
+              "host": ["{{baseUrl}}"],
+              "path": ["movies"],
+              "query": [
+                {
+                  "key": "sortBy",
+                  "value": "name",
+                  "description": "Field to sort by (name, ageRestriction, createdAt, updatedAt)"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "ASC",
+                  "description": "Sort order (ASC or DESC)"
+                }
+              ]
+            },
+            "description": "Get movies sorted by name in ascending order"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Movies - Sort by Age Restriction (DESC)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/movies?sortBy=ageRestriction&sortOrder=DESC",
+              "host": ["{{baseUrl}}"],
+              "path": ["movies"],
+              "query": [
+                {
+                  "key": "sortBy",
+                  "value": "ageRestriction",
+                  "description": "Field to sort by"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "DESC",
+                  "description": "Sort order"
+                }
+              ]
+            },
+            "description": "Get movies sorted by age restriction (highest first)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Movies - Combined Filter & Sort",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/movies?name=The&ageRestriction=18&sortBy=name&sortOrder=ASC",
+              "host": ["{{baseUrl}}"],
+              "path": ["movies"],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "The",
+                  "description": "Filter by movie name"
+                },
+                {
+                  "key": "ageRestriction",
+                  "value": "18",
+                  "description": "Filter by age restriction"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "name",
+                  "description": "Sort field"
+                },
+                {
+                  "key": "sortOrder",
+                  "value": "ASC",
+                  "description": "Sort order"
+                }
+              ]
+            },
+            "description": "Example combining filters and sorting"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Movie by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/movies/{{movieId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["movies", "{{movieId}}"]
+            },
+            "description": "Get a specific movie by ID (public endpoint)"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Movie (Manager)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Inception Updated\",\n  \"ageRestriction\": 16\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/movies/{{movieId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["movies", "{{movieId}}"]
+            },
+            "description": "Update movie (requires manager token)"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Movie (Manager)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/movies/{{movieId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["movies", "{{movieId}}"]
+            },
+            "description": "Delete movie (requires manager token)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Sessions",
+      "item": [
+        {
+          "name": "Create Session (Manager)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('sessionId', pm.response.json().id);",
+                  "    console.log('Session ID saved:', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-02-15\",\n  \"timeSlot\": \"10:00-12:00\",\n  \"roomNumber\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/movies/{{movieId}}/sessions",
+              "host": ["{{baseUrl}}"],
+              "path": ["movies", "{{movieId}}", "sessions"]
+            },
+            "description": "Create session for a movie (requires manager token)"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Duplicate Session (Should Fail)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-02-15\",\n  \"timeSlot\": \"10:00-12:00\",\n  \"roomNumber\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/movies/{{movieId}}/sessions",
+              "host": ["{{baseUrl}}"],
+              "path": ["movies", "{{movieId}}", "sessions"]
+            },
+            "description": "Test duplicate session prevention"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Past Date Session (Should Fail)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2025-01-01\",\n  \"timeSlot\": \"10:00-12:00\",\n  \"roomNumber\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/movies/{{movieId}}/sessions",
+              "host": ["{{baseUrl}}"],
+              "path": ["movies", "{{movieId}}", "sessions"]
+            },
+            "description": "Test past date validation"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Sessions for Movie",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/movies/{{movieId}}/sessions",
+              "host": ["{{baseUrl}}"],
+              "path": ["movies", "{{movieId}}", "sessions"]
+            },
+            "description": "Get all sessions for a movie (public endpoint)"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Session (Manager)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"roomNumber\": 3\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{sessionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["sessions", "{{sessionId}}"]
+            },
+            "description": "Update session (requires manager token)"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Session (Manager)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{sessionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["sessions", "{{sessionId}}"]
+            },
+            "description": "Delete session (requires manager token)"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Tickets",
+      "item": [
+        {
+          "name": "Purchase Ticket (Customer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('ticketId', pm.response.json().id);",
+                  "    console.log('Ticket ID saved:', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": {{sessionId}}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tickets/purchase",
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets", "purchase"]
+            },
+            "description": "Purchase ticket (requires customer token)"
+          },
+          "response": []
+        },
+        {
+          "name": "Purchase Ticket (Manager - Should Fail)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": {{sessionId}}\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tickets/purchase",
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets", "purchase"]
+            },
+            "description": "Test that managers cannot purchase tickets"
+          },
+          "response": []
+        },
+        {
+          "name": "Purchase Non-existent Session (Should Fail)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": 99999\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tickets/purchase",
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets", "purchase"]
+            },
+            "description": "Test validation for non-existent session"
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Tickets (Customer)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/tickets/my-tickets",
+              "host": ["{{baseUrl}}"],
+              "path": ["tickets", "my-tickets"]
+            },
+            "description": "Get all tickets for current customer"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Watch History",
+      "item": [
+        {
+          "name": "Watch Movie with Ticket (Customer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/watch/{{ticketId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["watch", "{{ticketId}}"]
+            },
+            "description": "Watch movie using ticket (requires customer token)"
+          },
+          "response": []
+        },
+        {
+          "name": "Watch with Already Used Ticket (Should Fail)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/watch/{{ticketId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["watch", "{{ticketId}}"]
+            },
+            "description": "Test that used tickets cannot be reused"
+          },
+          "response": []
+        },
+        {
+          "name": "Watch Movie (Manager - Should Fail)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/watch/{{ticketId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["watch", "{{ticketId}}"]
+            },
+            "description": "Test that managers cannot watch movies"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Watch History (Customer)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/watch/history",
+              "host": ["{{baseUrl}}"],
+              "path": ["watch", "history"]
+            },
+            "description": "Get watch history for current customer"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Authorization Tests",
+      "item": [
+        {
+          "name": "Access Protected Route Without Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Movie\",\n  \"ageRestriction\": 13\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/movies",
+              "host": ["{{baseUrl}}"],
+              "path": ["movies"]
+            },
+            "description": "Test unauthorized access"
+          },
+          "response": []
+        },
+        {
+          "name": "Access with Invalid Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer invalid_token_here"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Movie\",\n  \"ageRestriction\": 13\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/movies",
+              "host": ["{{baseUrl}}"],
+              "path": ["movies"]
+            },
+            "description": "Test invalid token"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
